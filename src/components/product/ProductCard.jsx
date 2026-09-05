@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Heart, ShoppingBag, Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { useState, useEffect } from "react";
 import { formatPrice, whatsappNumber } from "../../data";
@@ -11,6 +11,7 @@ export const PRODUCT_IMAGE_HINT =
   "Recommended: 1200 × 1600 px (3:4 portrait). JPG or WebP, under 2 MB.";
 
 export default function ProductCard({ product, image, to }) {
+  const navigate = useNavigate();
   const addItem = useCartStore((s) => s.addItem);
   const cartItems = useCartStore((s) => s.items);
   const toggleItem = useWishlistStore((s) => s.toggleItem);
@@ -34,6 +35,7 @@ export default function ProductCard({ product, image, to }) {
     .filter(Boolean);
   const src = image || images[0] || "";
   const href = to || `/products/${product.slug || product.sku || id}`;
+  const hasVariants = (product.variants || []).length > 0;
   const hasMultipleImages = images.length > 1;
 
   useEffect(() => {
@@ -61,6 +63,10 @@ export default function ProductCard({ product, image, to }) {
     e.preventDefault();
     e.stopPropagation();
     if (outOfStock || inCart) return;
+    if (hasVariants) {
+      navigate(href);
+      return;
+    }
     addItem({
       ...product,
       id,
@@ -164,6 +170,8 @@ export default function ProductCard({ product, image, to }) {
         >
           {outOfStock ? (
             "Out of stock"
+          ) : hasVariants ? (
+            "Select options"
           ) : justAdded || inCart ? (
             <>
               <Check size={13} /> {justAdded ? "Added" : "In Cart"}

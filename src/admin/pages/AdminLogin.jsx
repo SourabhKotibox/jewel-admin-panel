@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, Navigate, useNavigate } from "react-router-dom";
-import { adminLogin, clearAuthError } from "../../store/redux/slices/authSlice";
+import { adminLogin, clearAuthError, logout } from "../../store/redux/slices/authSlice";
+import { getToken } from "../../api/client";
 import { PrimaryButton, fieldClass, labelClass, AdminCard } from "../components/AdminUI";
 import { resolveLogo } from "../../store/useSettingsStore";
 import useSettingsStore from "../../store/useSettingsStore";
@@ -14,7 +15,18 @@ export default function AdminLogin() {
   const [email, setEmail] = useState("admin@madhujewellery.com");
   const [password, setPassword] = useState("admin123");
 
-  if (token && user && ["admin", "superadmin", "manager", "sales", "editor"].includes(user.role)) {
+  const storedToken = getToken("admin");
+
+  useEffect(() => {
+    if (token && !storedToken) dispatch(logout());
+  }, [token, storedToken, dispatch]);
+
+  if (
+    token &&
+    storedToken &&
+    user &&
+    ["admin", "superadmin", "manager", "sales", "editor"].includes(user.role)
+  ) {
     return <Navigate to="/admin" replace />;
   }
 

@@ -126,7 +126,12 @@ export default function SharedCatalogs() {
     const q = query.trim().toLowerCase();
     return products.filter((p) => {
       const status = p.status || "Active";
-      if (statusFilter !== "All" && status !== statusFilter) return false;
+      if (statusFilter === "Out of Stock") {
+        const oos = status === "Out of Stock" || (status !== "Draft" && Number(p.stock) <= 0);
+        if (!oos) return false;
+      } else if (statusFilter !== "All" && status !== statusFilter) {
+        return false;
+      }
       if (!q) return true;
       return (
         String(p.name || "").toLowerCase().includes(q) ||

@@ -45,6 +45,18 @@ export function assetUrl(path) {
   return `${ORIGIN}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
+function appPath() {
+  const base = String(import.meta.env.BASE_URL || "/").replace(/\/$/, "");
+  const raw = window.location.pathname || "/";
+  if (base && raw.startsWith(base)) return raw.slice(base.length) || "/";
+  return raw;
+}
+
+function loginHref(path) {
+  const base = String(import.meta.env.BASE_URL || "/").replace(/\/?$/, "/");
+  return `${base}${String(path).replace(/^\//, "")}`;
+}
+
 export async function api(path, { method = "GET", body, token, portal = "admin", formData, skipAuthRedirect } = {}) {
   const headers = {};
   const authToken = token || getToken(portal);
@@ -67,20 +79,20 @@ export async function api(path, { method = "GET", body, token, portal = "admin",
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     if (res.status === 401 && !skipAuthRedirect) {
+      const path = appPath();
       if (portal === "admin") {
         localStorage.removeItem(TOKEN_KEYS.admin);
         localStorage.removeItem(USER_KEYS.admin);
         localStorage.removeItem(TOKEN_KEYS.legacy);
         localStorage.removeItem(USER_KEYS.legacy);
-        if (window.location.pathname.startsWith("/admin") && window.location.pathname !== "/admin/login") {
-          window.location.href = "/admin/login";
+        if (path.startsWith("/admin") && path !== "/admin/login") {
+          window.location.href = loginHref("/admin/login");
         }
       } else {
         localStorage.removeItem(TOKEN_KEYS.user);
         localStorage.removeItem(USER_KEYS.user);
-        // User portal redirects to /account
-        if (!window.location.pathname.startsWith("/admin") && window.location.pathname !== "/account") {
-          window.location.href = "/account";
+        if (!path.startsWith("/admin") && path !== "/account") {
+          window.location.href = loginHref("/account");
         }
       }
     }
