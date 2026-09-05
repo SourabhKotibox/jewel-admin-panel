@@ -1,7 +1,7 @@
 /**
  * API client — separate JWT for admin vs storefront user
  */
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5001/api";
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5002/api";
 const ORIGIN = API_URL.replace(/\/api\/?$/, "");
 
 export const TOKEN_KEYS = {
@@ -45,7 +45,7 @@ export function assetUrl(path) {
   return `${ORIGIN}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
-export async function api(path, { method = "GET", body, token, portal = "admin", formData } = {}) {
+export async function api(path, { method = "GET", body, token, portal = "admin", formData, skipAuthRedirect } = {}) {
   const headers = {};
   const authToken = token || getToken(portal);
   if (authToken) headers.Authorization = `Bearer ${authToken}`;
@@ -66,7 +66,7 @@ export async function api(path, { method = "GET", body, token, portal = "admin",
 
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    if (res.status === 401) {
+    if (res.status === 401 && !skipAuthRedirect) {
       if (portal === "admin") {
         localStorage.removeItem(TOKEN_KEYS.admin);
         localStorage.removeItem(USER_KEYS.admin);

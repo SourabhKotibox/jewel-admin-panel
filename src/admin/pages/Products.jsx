@@ -45,7 +45,14 @@ export default function Products() {
   }, []);
 
   const categories = useMemo(
-    () => ["All", ...new Set(items.map((p) => p.category).filter(Boolean))],
+    () => [
+      "All",
+      ...new Set(
+        items.flatMap((p) =>
+          Array.isArray(p.categories) ? p.categories : p.category ? [p.category] : []
+        )
+      ),
+    ],
     [items]
   );
 
@@ -62,7 +69,8 @@ export default function Products() {
       String(p.celeb || "")
         .toLowerCase()
         .includes(q);
-    const matchesCat = category === "All" || p.category === category;
+    const productCats = Array.isArray(p.categories) ? p.categories : p.category ? [p.category] : [];
+    const matchesCat = category === "All" || productCats.includes(category);
     return matchesQuery && matchesCat;
   });
 
@@ -203,7 +211,9 @@ export default function Products() {
                      </td>
                     <td className="px-4 py-3 font-mono text-xs">{p.id}</td>
                     <td className="px-4 py-3 font-medium text-noir">{p.name}</td>
-                    <td className="px-4 py-3 text-noir/60">{p.category}</td>
+                     <td className="px-4 py-3 text-noir/60">
+                       {(Array.isArray(p.categories) ? p.categories : p.category ? [p.category] : []).join(", ")}
+                     </td>
                     <td className="px-4 py-3">
                       <StatusBadge status={p.tag || p.status || "Active"} />
                     </td>

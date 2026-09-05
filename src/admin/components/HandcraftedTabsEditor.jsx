@@ -314,9 +314,11 @@ export default function HandcraftedTabsEditor({ tabs, onChange, onSaveTab }) {
                       )}
                       <span className="min-w-0 flex-1">
                         <span className="font-medium text-noir block truncate">{p.name}</span>
-                        <span className="text-[10px] text-noir/40 font-mono">
-                          {sku}
-                          {p.category ? ` · ${p.category}` : ""}
+                         <span className="text-[10px] text-noir/40 font-mono">
+                           {sku}
+                           {p.category || (Array.isArray(p.categories) && p.categories.length)
+                             ? ` · ${(Array.isArray(p.categories) ? p.categories : p.category ? [p.category] : []).join(", ")}`
+                             : ""}
                         </span>
                       </span>
                     </label>

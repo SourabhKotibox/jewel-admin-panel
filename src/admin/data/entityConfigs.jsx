@@ -444,9 +444,10 @@ export const entityConfigs = {
       { id: "dp-1", title: "Privacy Policy", slug: "privacy-policy", status: "Published", updated: "2026-06-01", body: "Your privacy matters…" },
       { id: "dp-2", title: "Terms & Conditions", slug: "terms-conditions", status: "Published", updated: "2026-06-01", body: "By using this site…" },
       { id: "dp-3", title: "Shipping Policy", slug: "shipping-policy", status: "Published", updated: "2026-05-12", body: "We offer insured shipping…" },
-      { id: "dp-4", title: "FAQs", slug: "faqs", status: "Published", updated: "2026-07-01", body: "Frequently asked questions…" },
-      { id: "dp-5", title: "Franchise Enquiry", slug: "franchise", status: "Draft", updated: "2026-07-15", body: "Partner with Madhu…" },
-      { id: "dp-6", title: "Care Guide", slug: "jewellery-care", status: "Published", updated: "2026-07-20", body: "How to care for Polki…" },
+      { id: "dp-4", title: "Returns & Buyback", slug: "returns-buyback", status: "Published", updated: "2026-05-12", body: "Lifetime buyback available on hallmarked gold jewellery as per store policy.…" },
+      { id: "dp-5", title: "FAQs", slug: "faqs", status: "Published", updated: "2026-07-01", body: "Frequently asked questions…" },
+      { id: "dp-6", title: "Franchise Enquiry", slug: "franchise", status: "Draft", updated: "2026-07-15", body: "Partner with Madhu…" },
+      { id: "dp-7", title: "Care Guide", slug: "jewellery-care", status: "Published", updated: "2026-07-20", body: "How to care for Polki…" },
     ],
     searchKeys: ["title", "slug"],
     filters: ["All", "Published", "Draft"],
@@ -659,11 +660,10 @@ export const entityConfigs = {
       ...c,
       id: `cat-${i + 1}`,
       productCount:
-        products.filter(
-          (p) =>
-            p.category.toLowerCase().includes(c.name.toLowerCase().slice(0, -1)) ||
-            p.category === c.name
-        ).length || 3,
+        products.filter((p) => {
+          const cats = Array.isArray(p.categories) ? p.categories : p.category ? [p.category] : [];
+          return cats.some((cat) => cat.toLowerCase().includes(c.name.toLowerCase().slice(0, -1)) || cat === c.name);
+        }).length || 3,
     })),
     searchKeys: ["name", "slug", "jewelryType"],
     fields: [

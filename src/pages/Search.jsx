@@ -17,7 +17,8 @@ function normalize(p) {
 
 function matchesQuery(p, q) {
   if (!q) return true;
-  const hay = [p.name, p.celeb, p.category, p.sku, p.id, p.slug, p.description, p.tag]
+  const cats = Array.isArray(p.categories) ? p.categories : p.category ? [p.category] : [];
+  const hay = [p.name, p.celeb, ...cats, p.sku, p.id, p.slug, p.description, p.tag]
     .filter(Boolean)
     .join(" ")
     .toLowerCase();

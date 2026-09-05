@@ -1,8 +1,9 @@
 import { Link, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, ChevronRight } from "lucide-react";
+import { X, ChevronRight, MessageCircle } from "lucide-react";
 import { useState } from "react";
 import { navMenu } from "../../data/categories";
+import { whatsappNumber } from "../../data";
 import logo from "../../assets/images/logo.png";
 
 export default function MobileMenu({ open, onClose }) {
@@ -29,7 +30,18 @@ export default function MobileMenu({ open, onClose }) {
           >
             <div className="flex items-center justify-between p-5 border-b border-champagne/20">
               <img src={logo} alt="Madhu logo" className="h-12 w-auto object-contain" />
-              <button onClick={onClose}><X size={22} /></button>
+              <div className="flex items-center gap-3">
+                <a
+                  href={`https://api.whatsapp.com/send?phone=${whatsappNumber}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-center w-9 h-9 rounded-full bg-[#25D366] text-white"
+                  aria-label="Chat on WhatsApp"
+                >
+                  <MessageCircle size={18} />
+                </a>
+                <button onClick={onClose}><X size={22} /></button>
+              </div>
             </div>
             <div className="p-5 space-y-1">
               {navMenu.map((menu) => (

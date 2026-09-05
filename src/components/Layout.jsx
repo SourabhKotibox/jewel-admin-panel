@@ -116,54 +116,29 @@ function MegaMenu({ menu, discoverLabel, collectionSuffix, onClose }) {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: 10 }}
       transition={{ duration: 0.2, ease: "easeOut" }}
-      className="absolute left-0 top-full w-full bg-ivory border-t border-champagne/20 shadow-2xl z-50"
+      className="absolute left-1/2 top-full -translate-x-1/2 w-max max-w-4xl bg-ivory border-t border-champagne/20 shadow-xl z-50 rounded-b-md"
     >
-      <div className="container-luxe grid grid-cols-4 gap-10 py-10">
-        <div className="col-span-3 grid grid-cols-3 gap-10">
-          {menu.columns.map((col) => (
-            <div key={col.heading}>
-              <h4 className="text-noir font-display text-lg mb-4 pb-2 border-b border-champagne/30">
-                {col.heading}
-              </h4>
-              <ul className="space-y-2.5">
-                {(col.items || []).map((item) => (
-                  <li key={item}>
-                    <Link
-                      to={shopPath(item)}
-                      onClick={onClose}
-                      className="text-sm text-noir/70 hover:text-champagne-dark transition-colors link-underline"
-                    >
-                      {item}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-        <Link to={shopPath(menu.slug)} onClick={onClose} className="relative group overflow-hidden rounded-sm block h-56">
-          {menu.featuredImage ? (
-            <img
-              src={assetUrl(menu.featuredImage)}
-              alt={menu.label}
-              className="w-full h-full object-cover transition-transform duration-750 group-hover:scale-105"
-            />
-          ) : (
-            <div className="w-full h-full bg-stone-200 shimmer-bg flex items-center justify-center">
-              <span className="eyebrow z-10">{menu.label}</span>
-            </div>
-          )}
-          <div className="absolute inset-0 bg-noir-fade opacity-85" />
-          <div className="absolute inset-0 flex flex-col items-start justify-end p-5">
-            <span className="text-[10px] uppercase tracking-widest2 text-champagne mb-1">
-              {discoverLabel}
-            </span>
-            <span className="text-ivory font-display text-xl">
-              {menu.label} {collectionSuffix}
-            </span>
+      <div className="flex gap-10 py-6 px-8">
+        {menu.columns.map((col) => (
+          <div key={col.heading} className="min-w-[120px]">
+            <h4 className="text-noir font-display text-sm font-semibold mb-3 pb-1.5 border-b border-champagne/30">
+              {col.heading}
+            </h4>
+            <ul className="space-y-2">
+              {(col.items || []).map((item) => (
+                <li key={item}>
+                  <Link
+                    to={shopPath(item)}
+                    onClick={onClose}
+                    className="text-xs text-noir/70 hover:text-champagne-dark transition-colors link-underline whitespace-nowrap"
+                  >
+                    {item}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
-          <div className="absolute inset-4 border border-champagne/20 scale-95 group-hover:scale-100 transition-transform duration-500 pointer-events-none" />
-        </Link>
+        ))}
       </div>
     </motion.div>
   );
@@ -583,7 +558,7 @@ export default function Layout({ children }) {
               ) : (
                 <div
                   key={m.label}
-                  className="h-full flex items-center"
+                  className="h-full flex items-center relative"
                   onMouseEnter={() => setActiveMenu(m.label)}
                 >
                   <Link
@@ -594,6 +569,16 @@ export default function Layout({ children }) {
                   >
                     {m.label}
                   </Link>
+                  <AnimatePresence>
+                    {activeMenu === m.label && (
+                      <MegaMenu
+                        menu={m}
+                        discoverLabel={layout.megaDiscoverLabel}
+                        collectionSuffix={layout.megaCollectionSuffix}
+                        onClose={() => setActiveMenu(null)}
+                      />
+                    )}
+                  </AnimatePresence>
                 </div>
               )
             )}
@@ -625,16 +610,7 @@ export default function Layout({ children }) {
           </div>
         </div>
 
-        <AnimatePresence>
-          {activeMenu && (
-            <MegaMenu
-              menu={menu.find((m) => m.label === activeMenu)}
-              discoverLabel={layout.megaDiscoverLabel}
-              collectionSuffix={layout.megaCollectionSuffix}
-              onClose={() => setActiveMenu(null)}
-            />
-          )}
-        </AnimatePresence>
+        
 
         <AnimatePresence>
           {searchOpen && (

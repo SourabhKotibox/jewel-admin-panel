@@ -64,6 +64,8 @@ import {
   AdminUsers,
 } from "./admin/pages/BagistoPages";
 import JewelryTypes from "./admin/pages/JewelryTypes";
+import SharedCatalogs from "./admin/pages/SharedCatalogs";
+import SharedCatalogView from "./pages/SharedCatalogView";
 
 const entityFormRoutes = [
   "inventory",
@@ -120,6 +122,7 @@ function App() {
         <Route path="products" element={<Products />} />
         <Route path="products/new" element={<ProductForm />} />
         <Route path="products/:id" element={<ProductForm />} />
+        <Route path="shared-catalogs" element={<SharedCatalogs />} />
         <Route path="market-rates" element={<MarketRates />} />
         <Route path="categories" element={<Categories />} />
         <Route path="jewelry-types" element={<JewelryTypes />} />
@@ -177,6 +180,8 @@ function App() {
       <Route element={<StorefrontLayout />}>
         <Route path="/" element={<Home />} />
         <Route path="/shop" element={<ShopFilter />} />
+        <Route path="/view/:token/:slug" element={<SharedCatalogView />} />
+        <Route path="/view/:token" element={<SharedCatalogView />} />
         <Route path="/pages/:slug" element={<CmsContentPage />} />
         <Route path="/collections/:slug" element={<CollectionRedirect />} />
         <Route path="/collections" element={<CollectionRedirect />} />

@@ -89,7 +89,9 @@ export default function Cart() {
                 <div className="flex-1 flex flex-col justify-between h-full min-w-0">
                   <div>
                     <div className="flex justify-between items-start gap-4">
-                      <span className="text-[9px] uppercase tracking-widest2 text-champagne font-semibold">{item.category}</span>
+                      <span className="text-[9px] uppercase tracking-widest2 text-champagne font-semibold">
+                        {(Array.isArray(item.categories) ? item.categories : item.category ? [item.category] : []).join(", ")}
+                      </span>
                       <button
                         onClick={() => removeItem(item.id)}
                         className="text-noir/40 hover:text-maroon transition-colors absolute top-4 right-4 md:static"

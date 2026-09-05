@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState, useRef } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Save, Plus, Trash2, ChevronDown } from "lucide-react";
 import { AdminCard, PrimaryButton, OutlineButton } from "../components/AdminUI";
@@ -21,8 +21,8 @@ const emptyForm = {
   stoneCharge: "0",
   wastagePercent: "0",
   tag: "Made to Order",
-  category: "",
-  categoryId: "",
+  categories: [],
+  categoryIds: [],
   jewelryType: "",
   description: "",
   imagesText: "",
@@ -113,6 +113,63 @@ function AttrField({ attr, value, onChange, forceRequired }) {
   );
 }
 
+function MultiSelectDropdown({ options, selectedIds, onToggle, placeholder }) {
+  const [open, setOpen] = useState(false);
+  const ref = React.useRef(null);
+
+  useEffect(() => {
+    const handleClick = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
+    document.addEventListener("mousedown", handleClick);
+    return () => document.removeEventListener("mousedown", handleClick);
+  }, []);
+
+  const selectedLabels = selectedIds.map(id => {
+    const opt = options.find(o => String(o.id) === String(id));
+    return opt ? (opt.label || opt.name) : null;
+  }).filter(Boolean);
+
+  return (
+    <div className="relative" ref={ref}>
+      <div
+        className={`w-full bg-ivory border px-4 py-2.5 text-sm outline-none cursor-pointer flex justify-between items-center transition-colors rounded-sm ${open ? "border-champagne ring-1 ring-champagne/30" : "border-champagne/25 hover:border-champagne/60"}`}
+        onClick={() => setOpen(!open)}
+      >
+        <div className="truncate pr-4 text-noir/80 flex gap-1.5 flex-wrap">
+          {selectedLabels.length > 0 ? (
+            selectedLabels.map((lbl, idx) => (
+              <span key={idx} className="bg-champagne/10 text-champagne-dark border border-champagne/20 px-2 py-0.5 rounded-sm text-xs font-medium">
+                {lbl}
+              </span>
+            ))
+          ) : (
+            <span className="text-noir/35">{placeholder}</span>
+          )}
+        </div>
+        <ChevronDown size={16} className={`text-noir/40 transition-transform shrink-0 ${open ? "rotate-180" : ""}`} />
+      </div>
+      
+      {open && (
+        <div className="absolute z-50 w-full mt-1 bg-white border border-champagne/30 shadow-xl max-h-60 overflow-y-auto rounded-sm">
+          {options.map(opt => {
+            const checked = selectedIds.includes(String(opt.id));
+            return (
+              <label key={opt.id} className={`flex items-center gap-3 px-4 py-2.5 cursor-pointer transition-colors ${checked ? 'bg-champagne/5' : 'hover:bg-stone-50'}`}>
+                <input
+                  type="checkbox"
+                  checked={checked}
+                  onChange={() => onToggle(opt)}
+                  className="accent-champagne w-4 h-4 cursor-pointer"
+                />
+                <span className={`text-sm ${checked ? 'text-champagne-dark font-medium' : 'text-noir/80'}`}>{opt.label || opt.name}</span>
+              </label>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function ProductForm() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -181,8 +238,12 @@ export default function ProductForm() {
           stoneCharge: String(p.stoneCharge ?? 0),
           wastagePercent: String(p.wastagePercent ?? 0),
           tag: p.tag || "Made to Order",
-          category: p.category || "",
-          categoryId: p.categoryId ? String(p.categoryId) : "",
+          categories: Array.isArray(p.categories) ? p.categories : p.category ? [p.category] : [],
+          categoryIds: Array.isArray(p.categoryIds)
+            ? p.categoryIds.map(String)
+            : p.categoryId
+              ? [String(p.categoryId)]
+              : [],
           jewelryType: p.jewelryType || "",
           description: p.description || "",
           imagesText: (p.images || []).map(toRelative).filter(Boolean).join("\n"),
@@ -223,12 +284,20 @@ export default function ProductForm() {
 
   const selectedCategory = useMemo(() => {
     if (!meta.categories?.length) return null;
-    return (
-      meta.categories.find((c) => String(c.id) === String(form.categoryId)) ||
-      meta.categories.find((c) => c.name === form.category) ||
-      null
-    );
-  }, [meta.categories, form.categoryId, form.category]);
+    const firstId = form.categoryIds?.[0];
+    if (firstId) {
+      const found = meta.categories.find((c) => String(c.id) === String(firstId));
+      if (found) return found;
+    }
+    if (form.categories?.length) {
+      return (
+        meta.categories.find((c) => c.name === form.categories[0]) ||
+        meta.categories.find((c) => c.label === form.categories[0]) ||
+        null
+      );
+    }
+    return null;
+  }, [meta.categories, form.categoryIds, form.categories]);
 
   const marketPreview = useMemo(() => {
     if (form.pricingMode !== "market") return null;
@@ -287,17 +356,26 @@ export default function ProductForm() {
     }));
   };
 
-  const onCategoryChange = (e) => {
-    const catId = e.target.value;
-    const cat = meta.categories.find((c) => String(c.id) === catId);
-    setForm((f) => ({
-      ...f,
-      categoryId: catId,
-      category: cat?.name || "",
-      jewelryType: cat?.jewelryType || "",
-      variantAttribute: cat?.variantAttribute || "",
-      hasVariants: !!cat?.variantAttribute,
-    }));
+  const onCategoryToggle = (catId, catName, catJewelryType, catVariantAttribute) => {
+    setForm((f) => {
+      const exists = f.categoryIds.includes(String(catId));
+      const nextIds = exists
+        ? f.categoryIds.filter((id) => String(id) !== String(catId))
+        : [...f.categoryIds, String(catId)];
+      const nextNames = exists
+        ? f.categories.filter((n) => n !== catName)
+        : [...f.categories, catName];
+      const primaryId = nextIds[0] || "";
+      const primaryCat = meta.categories.find((c) => String(c.id) === String(primaryId));
+      return {
+        ...f,
+        categoryIds: nextIds,
+        categories: nextNames,
+        jewelryType: primaryCat?.jewelryType || "",
+        variantAttribute: primaryCat?.variantAttribute || "",
+        hasVariants: !!primaryCat?.variantAttribute,
+      };
+    });
     setAttrValues({});
     setVariants([]);
     setShowMoreAttrs(false);
@@ -322,12 +400,14 @@ export default function ProductForm() {
 
   const submit = async (e) => {
     e.preventDefault();
-    if (!form.categoryId) {
-      setError("Select a jewellery category first");
+    if (!form.categoryIds?.length) {
+      setError("Select at least one jewellery category");
       return;
     }
     setSaving(true);
     setError("");
+    const primaryCategoryId = form.categoryIds[0];
+    const primaryCategory = form.categories[0] || "";
     const payload = {
       sku: form.sku,
       name: form.name,
@@ -345,8 +425,10 @@ export default function ProductForm() {
           ? marketPreview.price
           : Number(form.price) || 0,
       tag: form.tag,
-      category: form.category,
-      categoryId: form.categoryId || undefined,
+      categoryIds: form.categoryIds,
+      categories: form.categories,
+      category: primaryCategory,
+      categoryId: primaryCategoryId || undefined,
       jewelryType: form.jewelryType,
       description: form.description,
       images: parseImages(form.imagesText),
@@ -355,15 +437,15 @@ export default function ProductForm() {
       isPolki:
         !!form.isPolki ||
         /polki/i.test(attrValues.gemstone_type || "") ||
-        /polki/i.test(form.category || ""),
+        /polki/i.test(primaryCategory || ""),
       isDiamond:
         !!form.isDiamond ||
         /diamond/i.test(attrValues.gemstone_type || "") ||
-        /diamond/i.test(form.category || ""),
+        /diamond/i.test(primaryCategory || ""),
       isBridal:
         !!form.isBridal ||
         /bridal|engagement/i.test(attrValues.occasion || "") ||
-        /bridal|engagement/i.test(form.category || ""),
+        /bridal|engagement/i.test(primaryCategory || ""),
       allowSplit: !!form.allowSplit,
       splitType: form.splitType === "amount" ? "amount" : "percent",
       splitValue: Number(form.splitValue) || 0,
@@ -436,21 +518,15 @@ export default function ProductForm() {
             </div>
 
             <div className="sm:col-span-2">
-              <label className={labelClass}>Jewellery type / category *</label>
-              <select
-                name="categoryId"
-                value={form.categoryId}
-                onChange={onCategoryChange}
-                required
-                className={fieldClass}
-              >
-                <option value="">Select type first — form adapts…</option>
-                {meta.categories.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.label || c.name}
-                  </option>
-                ))}
-              </select>
+              <label className={labelClass}>Categories *</label>
+              <div className="mt-1">
+                <MultiSelectDropdown 
+                  options={meta.categories} 
+                  selectedIds={form.categoryIds} 
+                  placeholder="Select categories..."
+                  onToggle={(c) => onCategoryToggle(c.id, c.name || c.label, c.jewelryType, c.variantAttribute)}
+                />
+              </div>
               {selectedCategory && (
                 <p className="text-[11px] text-champagne-dark mt-1.5">
                   Showing fields for {selectedCategory.label || selectedCategory.name}

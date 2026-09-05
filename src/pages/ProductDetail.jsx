@@ -1,6 +1,6 @@
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { useState, useMemo, useEffect, useRef } from "react";
-import { ShieldCheck, Truck, RotateCcw, Award, ChevronDown, ShoppingBag, Zap, Heart } from "lucide-react";
+import { ChevronDown, ShoppingBag, Zap, Heart } from "lucide-react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay } from "swiper/modules";
 import "swiper/css";
@@ -278,42 +278,35 @@ export default function ProductDetail() {
         title={product.name}
         description={product.description || `Shop ${product.name} at Madhu Jewellery.`}
         image={assetUrl(activeImage || product.images?.[0])}
-        keywords={[product.name, product.category, product.tag, "Madhu jewellery"].filter(Boolean).join(", ")}
+        keywords={[product.name, ...(Array.isArray(product.categories) ? product.categories : product.category ? [product.category] : []), product.tag, "Madhu jewellery"].filter(Boolean).join(", ")}
       />
       <div className="container-luxe py-12 md:py-20">
         {/* Main Product Layout */}
         <div className="grid lg:grid-cols-12 gap-8 lg:gap-16 items-start">
           
-          {/* Gallery Carousel Container */}
-          <div className="lg:col-span-7 grid grid-cols-1 md:grid-cols-12 gap-4">
-            {/* Thumbnails list (Desktop left vertical list) */}
-            <div className="order-2 md:order-1 md:col-span-2 flex md:flex-col gap-3 overflow-x-auto md:overflow-x-visible">
-              {product.images?.map((img, idx) => (
-                <button
-                  key={idx}
-                  onClick={() => setActiveImage(img)}
-                  className={`flex-shrink-0 w-16 h-20 md:w-full md:h-24 bg-stone-100 border transition-all duration-300 rounded-sm overflow-hidden ${
-                    activeImage === img ? "border-champagne" : "border-transparent"
-                  }`}
-                >
-                  <img src={img} alt="" className="w-full h-full object-cover" />
-                </button>
-              ))}
-            </div>
-
-            {/* Main Image View */}
-            <div className="order-1 md:order-2 md:col-span-10 aspect-[3/4] bg-stone-100 rounded-sm overflow-hidden relative group">
-              <img
-                src={activeImage}
-                alt={product.name}
-                className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-103"
-              />
-              {product.tag && (
-                <span className="absolute top-4 left-4 bg-noir text-champagne text-[10px] uppercase tracking-widest2 px-3 py-1.5 font-semibold">
-                  {product.tag}
-                </span>
-              )}
-            </div>
+          {/* Gallery Grid */}
+          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {product.images?.map((img, idx) => (
+              <button
+                key={idx}
+                type="button"
+                onClick={() => setActiveImage(img)}
+                className={`aspect-[3/4] bg-stone-100 border transition-all duration-300 rounded-sm overflow-hidden relative group ${
+                  activeImage === img ? "border-champagne ring-1 ring-champagne" : "border-transparent"
+                }`}
+              >
+                <img
+                  src={img}
+                  alt={idx === 0 ? product.name : `${product.name} ${idx + 1}`}
+                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                />
+                {product.tag && idx === 0 && (
+                  <span className="absolute top-3 left-3 bg-noir text-champagne text-[10px] uppercase tracking-widest2 px-3 py-1.5 font-semibold">
+                    {product.tag}
+                  </span>
+                )}
+              </button>
+            ))}
           </div>
 
           {/* Details Section */}
@@ -568,10 +561,12 @@ export default function ProductDetail() {
                         </div>
                       )
                     )}
-                    {product.category && (
+                    {(Array.isArray(product.categories) ? product.categories : product.category ? [product.category] : []).length > 0 && (
                       <div className="flex justify-between gap-4 text-xs tracking-wide">
                         <span className="text-noir/50">Category</span>
-                        <span className="text-noir font-medium">{product.category}</span>
+                        <span className="text-noir font-medium">
+                          {(Array.isArray(product.categories) ? product.categories : product.category ? [product.category] : []).join(", ")}
+                        </span>
                       </div>
                     )}
                     {product.sku && (
@@ -608,30 +603,10 @@ export default function ProductDetail() {
                       />
                     </button>
                     {activeAccordion === "trust" && (
-                      <div className="pb-5 space-y-4 text-xs text-noir/65 leading-relaxed">
-                        {c.returnsBody && <p>{c.returnsBody}</p>}
-                        <div className="flex gap-3">
-                          <Award size={18} className="text-champagne-dark flex-shrink-0" />
-                          <p>
-                            <strong>100% Certified Diamonds:</strong> Sourced ethically and
-                            individually evaluated by leading SGL/IGI gemstone laboratories.
-                          </p>
-                        </div>
-                        <div className="flex gap-3">
-                          <ShieldCheck size={18} className="text-champagne-dark flex-shrink-0" />
-                          <p>
-                            <strong>22KT BIS Hallmark:</strong> Crafted exclusively in gold
-                            certified by Govt. approved hallmarking centers.
-                          </p>
-                        </div>
-                        <div className="flex gap-3">
-                          <RotateCcw size={18} className="text-champagne-dark flex-shrink-0" />
-                          <p>
-                            <strong>Lifetime Buyback:</strong> Insured exchange values at current
-                            gold & diamond rates across all our showrooms.
-                          </p>
-                        </div>
-                      </div>
+                      <div
+                        className="pb-5 text-xs text-noir/65 leading-relaxed space-y-3"
+                        dangerouslySetInnerHTML={{ __html: c.returnsBody || "" }}
+                      />
                     )}
                   </div>
 
@@ -651,25 +626,10 @@ export default function ProductDetail() {
                       />
                     </button>
                     {activeAccordion === "shipping" && (
-                      <div className="pb-5 text-xs text-noir/65 leading-relaxed space-y-3">
-                        {c.shippingBody && <p className="pl-0">{c.shippingBody}</p>}
-                        <div className="flex gap-3">
-                          <Truck size={18} className="text-champagne-dark flex-shrink-0" />
-                          <p>
-                            <strong>Complimentary Insured Delivery:</strong> Sent via secure,
-                            fully-insured logistics partners in tamper-proof security cases
-                            directly to your hand.
-                          </p>
-                        </div>
-                        <p className="pl-7">
-                          <strong>India Shipping:</strong> 3-5 working days for Ready-to-Ship
-                          items. 14-20 working days for Custom Orders.
-                        </p>
-                        <p className="pl-7">
-                          <strong>Worldwide Shipping:</strong> Free shipping outside India on
-                          orders above ₹200,000.
-                        </p>
-                      </div>
+                      <div
+                        className="pb-5 text-xs text-noir/65 leading-relaxed space-y-3"
+                        dangerouslySetInnerHTML={{ __html: c.shippingBody || "" }}
+                      />
                     )}
                   </div>
                 </>

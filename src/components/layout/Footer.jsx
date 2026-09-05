@@ -24,6 +24,8 @@ const moreLinks = [
   { label: "Stores", path: "/stores" },
   { label: "FAQs", path: "/faq" },
   { label: "Blog", path: "/blog" },
+  { label: "Shipping & Delivery", path: "/pages/shipping-policy" },
+  { label: "Returns & Buyback", path: "/pages/returns-buyback" },
   { label: "Terms & Conditions", path: "/pages/terms-conditions" },
   { label: "Privacy Policy", path: "/pages/privacy-policy" },
 ];

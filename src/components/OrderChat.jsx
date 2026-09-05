@@ -5,7 +5,7 @@ import { api, getToken } from "../api/client";
 import notify from "../utils/toast";
 
 const SOCKET_URL =
-  (import.meta.env.VITE_API_URL || "http://localhost:5001/api").replace(/\/api\/?$/, "") ||
+  (import.meta.env.VITE_API_URL || "http://localhost:5002/api").replace(/\/api\/?$/, "") ||
   undefined;
 
 export default function OrderChat({

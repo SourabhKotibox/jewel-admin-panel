@@ -69,8 +69,9 @@ export const cmsPages = [
   { id: "pg-1", title: "Privacy Policy", slug: "privacy-policy", status: "Published", updated: "2026-06-01" },
   { id: "pg-2", title: "Terms & Conditions", slug: "terms-conditions", status: "Published", updated: "2026-06-01" },
   { id: "pg-3", title: "Shipping Policy", slug: "shipping-policy", status: "Published", updated: "2026-05-12" },
-  { id: "pg-4", title: "FAQs", slug: "faqs", status: "Published", updated: "2026-07-01" },
-  { id: "pg-5", title: "Franchise Enquiry", slug: "franchise", status: "Draft", updated: "2026-07-15" },
+  { id: "pg-4", title: "Returns & Buyback", slug: "returns-buyback", status: "Published", updated: "2026-05-12" },
+  { id: "pg-5", title: "FAQs", slug: "faqs", status: "Published", updated: "2026-07-01" },
+  { id: "pg-6", title: "Franchise Enquiry", slug: "franchise", status: "Draft", updated: "2026-07-15" },
 ];
 
 export const adminUsers = [

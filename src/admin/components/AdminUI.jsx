@@ -18,6 +18,7 @@ export function StatusBadge({ status, className }) {
     Success: "bg-emerald-50 text-emerald-800 border-emerald-200",
     Failed: "bg-rose-50 text-rose-800 border-rose-200",
     Expired: "bg-stone-100 text-noir/60 border-stone-200",
+    Revoked: "bg-rose-50 text-rose-800 border-rose-200",
     Published: "bg-emerald-50 text-emerald-800 border-emerald-200",
     Approved: "bg-emerald-50 text-emerald-800 border-emerald-200",
     Subscribed: "bg-emerald-50 text-emerald-800 border-emerald-200",

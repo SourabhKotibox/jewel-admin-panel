@@ -40,6 +40,7 @@ import {
   Shield,
   LogOut,
   Gem,
+  Link2,
 } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useDispatch, useSelector } from "react-redux";
@@ -57,6 +58,7 @@ const navGroups = [
     label: "Catalog",
     items: [
       { to: "/admin/products", label: "Products", icon: Package },
+      { to: "/admin/shared-catalogs", label: "Client Links", icon: Link2 },
       { to: "/admin/market-rates", label: "Market Rates", icon: Gem },
       { to: "/admin/categories", label: "Categories", icon: Tags },
       { to: "/admin/jewelry-types", label: "Jewellery Types", icon: Type },
@@ -123,6 +125,7 @@ const pageTitles = {
   "/admin": "Dashboard",
   "/admin/products": "Products",
   "/admin/products/new": "Add Product",
+  "/admin/shared-catalogs": "Client Links",
   "/admin/market-rates": "Market Rates",
   "/admin/orders": "Orders",
   "/admin/order-support": "Order Chat & Returns",
