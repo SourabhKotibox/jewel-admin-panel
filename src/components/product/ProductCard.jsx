@@ -92,7 +92,7 @@ export default function ProductCard({ product, image, to }) {
 
   return (
     <div className="group relative h-full flex flex-col">
-      <div className={`relative overflow-hidden rounded-sm bg-stone-100 ${PRODUCT_CARD_ASPECT} shrink-0`}>
+      <div className={`product-frame overflow-hidden rounded-sm ${PRODUCT_CARD_ASPECT} shrink-0`}>
         <Link to={href} className="absolute inset-0 block z-0" aria-label={product.name}>
           {src ? (
             <img

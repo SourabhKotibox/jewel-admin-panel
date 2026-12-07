@@ -481,11 +481,9 @@ export default function Account() {
                           <li key={idx} className="flex items-center justify-between gap-3">
                             <span className="flex items-center gap-2 min-w-0">
                               {item.image ? (
-                                <img
-                                  src={assetUrl(item.image)}
-                                  alt=""
-                                  className="w-10 h-10 rounded object-cover bg-stone-100 shrink-0"
-                                />
+                                <span className="product-frame w-10 rounded shrink-0">
+                                  <img src={assetUrl(item.image)} alt="" />
+                                </span>
                               ) : null}
                               <span className="truncate">
                                 {item.name} × {item.qty || 1}

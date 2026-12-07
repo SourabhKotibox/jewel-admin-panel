@@ -90,13 +90,11 @@ export default function OrderSummaryPanel({ order, loading }) {
             {(order.items || []).map((item, i) => (
               <li key={i} className="flex items-center gap-2">
                 {item.image ? (
-                  <img
-                    src={assetUrl(item.image)}
-                    alt=""
-                    className="w-10 h-10 rounded-lg object-cover bg-stone-100 shrink-0"
-                  />
+                  <span className="product-frame w-10 rounded-lg shrink-0">
+                    <img src={assetUrl(item.image)} alt="" />
+                  </span>
                 ) : (
-                  <div className="w-10 h-10 rounded-lg bg-stone-100 shrink-0" />
+                  <div className="product-frame w-10 rounded-lg shrink-0" />
                 )}
                 <div className="min-w-0 flex-1">
                   <p className="text-xs font-medium text-noir truncate">{item.name}</p>

@@ -236,13 +236,11 @@ export default function OrderDetail() {
             {(order.items || []).map((item, i) => (
               <li key={i} className="px-5 py-4 flex items-center gap-4">
                 {item.image ? (
-                  <img
-                     src={assetUrl(item.image)}
-                    alt=""
-                    className="w-14 h-14 rounded-lg object-cover bg-stone-100 shrink-0"
-                  />
+                  <span className="product-frame w-14 rounded-lg shrink-0">
+                    <img src={assetUrl(item.image)} alt="" />
+                  </span>
                 ) : (
-                  <div className="w-14 h-14 rounded-lg bg-stone-100 shrink-0" />
+                  <div className="product-frame w-14 rounded-lg shrink-0" />
                 )}
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium text-noir">{item.name}</p>

@@ -324,7 +324,7 @@ function SharedProductDetail({ product, token, brand, catalogTitle, onBack }) {
                 key={`${img}-${idx}`}
                 type="button"
                 onClick={() => setActiveImage(img)}
-                className={`aspect-[3/4] bg-stone-100 overflow-hidden rounded-sm border ${
+                className={`product-frame w-full rounded-sm border ${
                   activeImage === img ? "border-champagne ring-1 ring-champagne" : "border-transparent"
                 }`}
               >

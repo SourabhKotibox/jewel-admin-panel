@@ -291,7 +291,7 @@ export default function ProductDetail() {
                 key={idx}
                 type="button"
                 onClick={() => setActiveImage(img)}
-                className={`aspect-[3/4] bg-stone-100 border transition-all duration-300 rounded-sm overflow-hidden relative group ${
+                className={`product-frame w-full border transition-all duration-300 rounded-sm group ${
                   activeImage === img ? "border-champagne ring-1 ring-champagne" : "border-transparent"
                 }`}
               >
