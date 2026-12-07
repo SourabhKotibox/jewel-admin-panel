@@ -81,7 +81,7 @@ export default function Cart() {
                 className="flex items-center gap-4 md:gap-6 bg-stone-50 border border-champagne/10 p-4 md:p-5 rounded-sm relative group"
               >
                 {/* Item Thumbnail */}
-                <div className="w-20 h-24 sm:w-24 sm:h-32 bg-stone-100 rounded-sm overflow-hidden flex-shrink-0">
+                <div className="product-frame w-20 sm:w-24 rounded-sm flex-shrink-0">
                   <img src={assetUrl(item.images?.[0])} alt={item.name} className="w-full h-full object-cover" />
                 </div>
 

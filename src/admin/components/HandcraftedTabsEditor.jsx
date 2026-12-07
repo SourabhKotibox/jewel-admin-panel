@@ -304,13 +304,11 @@ export default function HandcraftedTabsEditor({ tabs, onChange, onSaveTab }) {
                         className="accent-champagne w-4 h-4 shrink-0"
                       />
                       {p.images?.[0] ? (
-                        <img
-                           src={assetUrl(p.images[0])}
-                          alt=""
-                          className="w-10 h-10 rounded-lg object-cover shrink-0"
-                        />
+                        <span className="product-frame w-10 rounded-lg shrink-0">
+                          <img src={assetUrl(p.images[0])} alt="" />
+                        </span>
                       ) : (
-                        <div className="w-10 h-10 rounded-lg bg-stone-100 shrink-0" />
+                        <div className="product-frame w-10 rounded-lg shrink-0" />
                       )}
                       <span className="min-w-0 flex-1">
                         <span className="font-medium text-noir block truncate">{p.name}</span>

@@ -5,6 +5,12 @@ import { AdminCard, PrimaryButton, OutlineButton } from "../components/AdminUI";
 import { MultiImageFieldInput } from "../components/ImageFieldInput";
 import { api } from "../../api/client";
 import { computeMarketPrice, DEFAULT_METAL_RATES } from "../../utils/metalPricing";
+import {
+  flattenCategoryNames,
+  matchCategory,
+  readProductCategories,
+  resolveCategorySelection,
+} from "../../utils/productCategories";
 import useSettingsStore from "../../store/useSettingsStore";
 import { formatPrice } from "../../data";
 
@@ -189,6 +195,7 @@ export default function ProductForm() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [notFound, setNotFound] = useState(false);
+  const [loadedCategoryKey, setLoadedCategoryKey] = useState("");
   const metalRates = useSettingsStore((s) => s.metalRates) || DEFAULT_METAL_RATES;
 
   useEffect(() => {
@@ -238,12 +245,7 @@ export default function ProductForm() {
           stoneCharge: String(p.stoneCharge ?? 0),
           wastagePercent: String(p.wastagePercent ?? 0),
           tag: p.tag || "Made to Order",
-          categories: Array.isArray(p.categories) ? p.categories : p.category ? [p.category] : [],
-          categoryIds: Array.isArray(p.categoryIds)
-            ? p.categoryIds.map(String)
-            : p.categoryId
-              ? [String(p.categoryId)]
-              : [],
+          ...readProductCategories(p),
           jewelryType: p.jewelryType || "",
           description: p.description || "",
           imagesText: (p.images || []).map(toRelative).filter(Boolean).join("\n"),
@@ -271,6 +273,8 @@ export default function ProductForm() {
           }))
         );
         if (p.allowSplit || p.celeb) setShowAdvanced(true);
+        const loaded = readProductCategories(p);
+        setLoadedCategoryKey(`${loaded.categoryIds.join(",")}||${loaded.categories.join(",")}`);
       } catch {
         if (!cancelled) setNotFound(true);
       } finally {
@@ -282,6 +286,27 @@ export default function ProductForm() {
     };
   }, [id, isNew]);
 
+  // Catalogue options and the product arrive separately. Once both exist,
+  // attach saved ids (or match saved names) so the multi-select and the
+  // category-specific fields show without the user re-picking a category.
+  useEffect(() => {
+    if (isNew || !loadedCategoryKey || !meta.categories?.length) return;
+    setForm((f) => {
+      const resolved = resolveCategorySelection(f.categoryIds, f.categories, meta.categories);
+      const sameIds = resolved.categoryIds.join("|") === (f.categoryIds || []).join("|");
+      const sameNames = resolved.categories.join("|") === (f.categories || []).join("|");
+      if (sameIds && sameNames) return f;
+      const primary = meta.categories.find((c) => String(c.id) === String(resolved.categoryIds[0]));
+      return {
+        ...f,
+        categoryIds: resolved.categoryIds,
+        categories: resolved.categories,
+        jewelryType: f.jewelryType || primary?.jewelryType || "",
+        variantAttribute: f.variantAttribute || primary?.variantAttribute || "",
+      };
+    });
+  }, [isNew, loadedCategoryKey, meta.categories]);
+
   const selectedCategory = useMemo(() => {
     if (!meta.categories?.length) return null;
     const firstId = form.categoryIds?.[0];
@@ -289,13 +314,8 @@ export default function ProductForm() {
       const found = meta.categories.find((c) => String(c.id) === String(firstId));
       if (found) return found;
     }
-    if (form.categories?.length) {
-      return (
-        meta.categories.find((c) => c.name === form.categories[0]) ||
-        meta.categories.find((c) => c.label === form.categories[0]) ||
-        null
-      );
-    }
+    const names = flattenCategoryNames(form.categories);
+    if (names.length) return matchCategory(meta.categories, names[0]);
     return null;
   }, [meta.categories, form.categoryIds, form.categories]);
 
@@ -400,14 +420,19 @@ export default function ProductForm() {
 
   const submit = async (e) => {
     e.preventDefault();
-    if (!form.categoryIds?.length) {
+    const resolved = resolveCategorySelection(
+      form.categoryIds,
+      form.categories,
+      meta.categories
+    );
+    if (!resolved.categoryIds.length) {
       setError("Select at least one jewellery category");
       return;
     }
     setSaving(true);
     setError("");
-    const primaryCategoryId = form.categoryIds[0];
-    const primaryCategory = form.categories[0] || "";
+    const primaryCategoryId = resolved.categoryIds[0];
+    const primaryCategory = resolved.categories[0] || "";
     const payload = {
       sku: form.sku,
       name: form.name,
@@ -425,9 +450,9 @@ export default function ProductForm() {
           ? marketPreview.price
           : Number(form.price) || 0,
       tag: form.tag,
-      categoryIds: form.categoryIds,
-      categories: form.categories,
-      category: primaryCategory,
+      categoryIds: resolved.categoryIds,
+      categories: resolved.categories,
+      category: resolved.categories.length ? resolved.categories : primaryCategory,
       categoryId: primaryCategoryId || undefined,
       jewelryType: form.jewelryType,
       description: form.description,

@@ -565,8 +565,8 @@ export default function Checkout() {
             <div className="space-y-4 mb-6">
               {items.map((item) => (
                 <div key={item.id} className="flex gap-4 items-center">
-                  <div className="relative w-16 h-16 flex-shrink-0">
-                    <div className="w-full h-full bg-stone-100 rounded-sm overflow-hidden">
+                  <div className="relative w-16 flex-shrink-0">
+                    <div className="product-frame w-full rounded-sm">
                       <img
                         src={assetUrl(item.images?.[0])}
                         alt={item.name}

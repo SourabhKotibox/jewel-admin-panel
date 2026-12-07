@@ -354,7 +354,7 @@ export default function SharedCatalogs() {
                           onChange={() => toggleProduct(p)}
                           className="accent-noir w-4 h-4"
                         />
-                        <div className="w-10 aspect-[3/4] rounded-sm overflow-hidden bg-stone-100 shrink-0">
+                        <div className="product-frame w-10 rounded-sm shrink-0">
                           {p.images?.[0] ? (
                             <img src={assetUrl(p.images[0])} alt="" className="w-full h-full object-cover" />
                           ) : null}

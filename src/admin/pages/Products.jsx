@@ -211,7 +211,7 @@ export default function Products() {
                             images.slice(0, 4).map((src, i) => (
                               <div
                                 key={`${p.id}-${i}`}
-                                className="relative w-11 aspect-[3/4] rounded-sm overflow-hidden bg-stone-100 shrink-0 border border-champagne/15"
+                                className="product-frame w-11 rounded-sm shrink-0 border border-champagne/15"
                               >
                                 <img
                                   src={src}
@@ -235,7 +235,7 @@ export default function Products() {
                               </div>
                             ))
                           ) : (
-                            <div className="w-11 aspect-[3/4] rounded-sm bg-stone-100 border border-dashed border-champagne/25 shrink-0" />
+                            <div className="product-frame w-11 rounded-sm border border-dashed border-champagne/25 shrink-0" />
                           )}
                         </div>
                       </td>

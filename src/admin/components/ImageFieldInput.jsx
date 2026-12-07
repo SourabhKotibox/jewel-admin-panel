@@ -251,7 +251,9 @@ export function MultiImageFieldInput({
           {lines.map((src, i) => (
             <div
               key={`${src}-${i}`}
-              className={`relative ${aspect} rounded-lg overflow-hidden border border-champagne/15 bg-stone-100`}
+              className={`${
+                entityKey === "products" || fieldKey === "images" ? "product-frame w-full" : `relative ${aspect}`
+              } rounded-lg overflow-hidden border border-champagne/15 bg-stone-100`}
             >
               <img
                 src={assetUrl(src)}

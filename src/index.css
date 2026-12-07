@@ -84,6 +84,28 @@ body {
   }
 }
 
+/*
+ * Product photos are mixed portrait/landscape phone shots.
+ * Keep every product image in a 3:4 frame and crop with cover so the
+ * picture fills the box. Absolute positioning stops the image's intrinsic
+ * ratio from stretching the frame (which leaves gaps or shows the raw photo).
+ */
+.product-frame {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  background-color: #f0ede7;
+}
+.product-frame img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: center;
+}
+
 /* Shimmer skeleton for image loading */
 .shimmer-bg {
   background: linear-gradient(90deg, #F0EDE7 25%, #FBF8F3 50%, #F0EDE7 75%);
