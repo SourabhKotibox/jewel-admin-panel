@@ -1,10 +1,12 @@
 import { Link, useNavigate } from "react-router-dom";
-import { Heart, ShoppingBag, Check, ChevronLeft, ChevronRight } from "lucide-react";
-import { useState, useEffect } from "react";
+import { Heart, ShoppingBag, Check, ChevronLeft, ChevronRight, ZoomIn } from "lucide-react";
+import { useState, useEffect, useMemo } from "react";
 import { formatPrice, whatsappNumber } from "../../data";
 import { assetUrl } from "../../api/client";
 import useCartStore from "../../store/useCartStore";
 import useWishlistStore from "../../store/useWishlistStore";
+import ProductZoomLightbox from "./ProductZoomLightbox";
+import { productMediaItems } from "./productMedia";
 
 export const PRODUCT_CARD_ASPECT = "aspect-[3/4]";
 export const PRODUCT_IMAGE_HINT =
@@ -22,6 +24,8 @@ export default function ProductCard({ product, image, to }) {
   );
   const [justAdded, setJustAdded] = useState(false);
   const [currentImgIndex, setCurrentImgIndex] = useState(0);
+  const [zoomOpen, setZoomOpen] = useState(false);
+  const [zoomIndex, setZoomIndex] = useState(0);
 
   const id = String(product.id || product.sku || "");
   const inCart = cartItems.some((i) => String(i.id) === id);
@@ -34,6 +38,15 @@ export default function ProductCard({ product, image, to }) {
     .map((img) => assetUrl(img))
     .filter(Boolean);
   const src = image || images[0] || "";
+  const media = useMemo(
+    () =>
+      productMediaItems(
+        images.length ? images : src ? [src] : [],
+        product.videos || [],
+        product.name
+      ),
+    [images, src, product.videos, product.name]
+  );
   const href = to || `/products/${product.slug || product.sku || id}`;
   const hasVariants = (product.variants || []).length > 0;
   const hasMultipleImages = images.length > 1;
@@ -160,6 +173,22 @@ export default function ProductCard({ product, image, to }) {
           <Heart size={16} className={wishlisted ? "fill-current" : ""} strokeWidth={1.75} />
         </button>
 
+        {media.length > 0 && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              setZoomIndex(Math.min(currentImgIndex, media.length - 1));
+              setZoomOpen(true);
+            }}
+            className="absolute left-3 bottom-12 z-[4] p-2 rounded-full bg-ivory/95 text-noir shadow-sm hover:bg-ivory"
+            aria-label={`Zoom ${product.name}`}
+          >
+            <ZoomIn size={15} />
+          </button>
+        )}
+
         <button
           type="button"
           onClick={handleAdd}
@@ -183,6 +212,16 @@ export default function ProductCard({ product, image, to }) {
           )}
         </button>
       </div>
+
+      {zoomOpen && media.length > 0 && (
+        <ProductZoomLightbox
+          items={media}
+          index={zoomIndex}
+          title={product.name}
+          onIndexChange={setZoomIndex}
+          onClose={() => setZoomOpen(false)}
+        />
+      )}
 
       <div className="mt-3.5 space-y-1 flex-1">
         {product.celeb ? (

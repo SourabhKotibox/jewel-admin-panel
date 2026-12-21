@@ -6,6 +6,7 @@ import { Autoplay } from "swiper/modules";
 import "swiper/css";
 import { products as fallbackProducts, formatPrice } from "../data";
 import ProductCard from "../components/product/ProductCard";
+import ProductGallery from "../components/product/ProductGallery";
 import CarouselNav, { carouselAutoplay } from "../components/CarouselNav";
 import useCartStore from "../store/useCartStore";
 import useWishlistStore from "../store/useWishlistStore";
@@ -23,6 +24,7 @@ function normalizeProduct(p) {
     id: p.sku || p.id || String(p._id),
     slug: p.slug || p.sku,
     images: (p.images || []).map((img) => assetUrl(img)).filter(Boolean),
+    videos: (p.videos || []).map((src) => assetUrl(src)).filter(Boolean),
     attributes: p.attributes || p.specifications || {},
     specifications: p.specifications || p.attributes || {},
     variants: p.variants || [],
@@ -73,6 +75,7 @@ export default function ProductDetail() {
               id: p.sku || p.id || String(p._id),
               slug: p.slug || p.sku,
                images: (p.images || []).map((img) => assetUrl(img)).filter(Boolean),
+              videos: (p.videos || []).map((src) => assetUrl(src)).filter(Boolean),
               attributes: p.attributes || p.specifications || {},
               specifications: p.specifications || p.attributes || {},
               variants: p.variants || [],
@@ -284,29 +287,16 @@ export default function ProductDetail() {
         {/* Main Product Layout */}
         <div className="grid lg:grid-cols-12 gap-8 lg:gap-16 items-start">
           
-          {/* Gallery Grid */}
-          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {product.images?.map((img, idx) => (
-              <button
-                key={idx}
-                type="button"
-                onClick={() => setActiveImage(img)}
-                className={`product-frame w-full border transition-all duration-300 rounded-sm group ${
-                  activeImage === img ? "border-champagne ring-1 ring-champagne" : "border-transparent"
-                }`}
-              >
-                <img
-                  src={img}
-                  alt={idx === 0 ? product.name : `${product.name} ${idx + 1}`}
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                />
-                {product.tag && idx === 0 && (
-                  <span className="absolute top-3 left-3 bg-noir text-champagne text-[10px] uppercase tracking-widest2 px-3 py-1.5 font-semibold">
-                    {product.tag}
-                  </span>
-                )}
-              </button>
-            ))}
+          <div className="lg:col-span-7">
+            <ProductGallery
+              name={product.name}
+              images={product.images}
+              videos={product.videos}
+              tag={product.tag}
+              onActiveChange={(item) => {
+                if (item?.type === "image") setActiveImage(item.src);
+              }}
+            />
           </div>
 
           {/* Details Section */}
