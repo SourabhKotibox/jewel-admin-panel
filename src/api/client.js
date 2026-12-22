@@ -104,12 +104,22 @@ export async function api(path, { method = "GET", body, token, portal = "admin",
   return data;
 }
 
-export async function uploadFile(file, { used = "", name, portal = "admin" } = {}) {
+function uploadForm(file, { used = "", name } = {}) {
   const fd = new FormData();
   fd.append("file", file);
   if (name) fd.append("name", name);
   if (used) fd.append("used", used);
-  return api("/upload", { method: "POST", formData: fd, portal });
+  return fd;
+}
+
+/** Image and other general uploads. POST /api/upload */
+export async function uploadFile(file, { used = "", name, portal = "admin" } = {}) {
+  return api("/upload", { method: "POST", formData: uploadForm(file, { used, name }), portal });
+}
+
+/** Product videos. POST /api/upload/video — mp4, webm, mov, up to 50 MB. */
+export async function uploadVideo(file, { used = "", name, portal = "admin" } = {}) {
+  return api("/upload/video", { method: "POST", formData: uploadForm(file, { used, name }), portal });
 }
 
 /** Map admin entity keys → API paths */

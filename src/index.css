@@ -96,7 +96,8 @@ body {
   overflow: hidden;
   background-color: #f0ede7;
 }
-.product-frame img {
+.product-frame img,
+.product-frame video {
   position: absolute;
   inset: 0;
   width: 100%;

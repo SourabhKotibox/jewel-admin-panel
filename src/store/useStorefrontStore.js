@@ -20,6 +20,7 @@ function normalizeProduct(p) {
     id: p.sku || p.id || String(p._id),
     slug: p.slug || p.sku,
     images: (p.images || []).map((img) => resolveImg(img)).filter(Boolean),
+    videos: (p.videos || []).map((src) => resolveImg(src)).filter(Boolean),
   };
 }
 

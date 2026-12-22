@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Lock, ShoppingBag, Heart } from "lucide-react";
 import ProductCard from "../components/product/ProductCard";
+import ProductGallery from "../components/product/ProductGallery";
 import SeoHead from "../components/SeoHead";
 import { api, assetUrl } from "../api/client";
 import { formatPrice, whatsappNumber } from "../data";
@@ -43,6 +44,7 @@ function normalizeProduct(p) {
     id: p.sku || p.id || String(p._id),
     slug: p.slug || p.sku,
     images: (p.images || []).map((img) => assetUrl(img)).filter(Boolean),
+    videos: (p.videos || []).map((src) => assetUrl(src)).filter(Boolean),
     attributes: p.attributes || p.specifications || {},
     specifications: p.specifications || p.attributes || {},
     variants: p.variants || [],
@@ -268,11 +270,9 @@ function SharedProductDetail({ product, token, brand, catalogTitle, onBack }) {
   const openCart = useCartStore((s) => s.openCart);
   const toggleWishlist = useWishlistStore((s) => s.toggleItem);
   const wishlistItems = useWishlistStore((s) => s.items);
-  const [activeImage, setActiveImage] = useState(product?.images?.[0] || "");
   const [selectedVariantSku, setSelectedVariantSku] = useState("");
 
   useEffect(() => {
-    setActiveImage(product?.images?.[0] || "");
     const first = (product?.variants || []).find((v) => Number(v.stock) > 0) || (product?.variants || [])[0];
     setSelectedVariantSku(first?.sku || "");
   }, [product]);
@@ -318,19 +318,8 @@ function SharedProductDetail({ product, token, brand, catalogTitle, onBack }) {
         </button>
 
         <div className="grid lg:grid-cols-12 gap-8 lg:gap-16">
-          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {(product.images || []).map((img, idx) => (
-              <button
-                key={`${img}-${idx}`}
-                type="button"
-                onClick={() => setActiveImage(img)}
-                className={`product-frame w-full rounded-sm border ${
-                  activeImage === img ? "border-champagne ring-1 ring-champagne" : "border-transparent"
-                }`}
-              >
-                <img src={img} alt={product.name} className="w-full h-full object-cover" />
-              </button>
-            ))}
+          <div className="lg:col-span-7">
+            <ProductGallery name={product.name} images={product.images} videos={product.videos} tag={product.tag} />
           </div>
 
           <div className="lg:col-span-5">

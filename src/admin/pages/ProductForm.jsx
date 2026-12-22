@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Save, Plus, Trash2, ChevronDown } from "lucide-react";
 import { AdminCard, PrimaryButton, OutlineButton } from "../components/AdminUI";
 import { MultiImageFieldInput } from "../components/ImageFieldInput";
+import MultiVideoFieldInput from "../components/VideoFieldInput";
 import { api } from "../../api/client";
 import { computeMarketPrice, DEFAULT_METAL_RATES } from "../../utils/metalPricing";
 import {
@@ -32,6 +33,7 @@ const emptyForm = {
   jewelryType: "",
   description: "",
   imagesText: "",
+  videosText: "",
   stock: "1",
   status: "Active",
   isPolki: false,
@@ -249,6 +251,7 @@ export default function ProductForm() {
           jewelryType: p.jewelryType || "",
           description: p.description || "",
           imagesText: (p.images || []).map(toRelative).filter(Boolean).join("\n"),
+          videosText: (p.videos || []).map(toRelative).filter(Boolean).join("\n"),
           stock: String(p.stock ?? 1),
           status: p.status || "Active",
           isPolki: !!p.isPolki,
@@ -457,6 +460,7 @@ export default function ProductForm() {
       jewelryType: form.jewelryType,
       description: form.description,
       images: parseImages(form.imagesText),
+      videos: parseImages(form.videosText),
       stock: Number(form.stock) || 0,
       status: form.status,
       isPolki:
@@ -754,6 +758,15 @@ export default function ProductForm() {
                 used="product"
                 entityKey="products"
                 previewAspect="aspect-[3/4]"
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <MultiVideoFieldInput
+                label="Videos"
+                fieldKey="videos"
+                value={form.videosText}
+                onChange={(v) => setForm((f) => ({ ...f, videosText: v }))}
+                used="product"
               />
             </div>
           </div>
