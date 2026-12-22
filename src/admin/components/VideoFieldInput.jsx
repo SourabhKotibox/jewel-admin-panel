@@ -1,10 +1,10 @@
 import { useRef, useState } from "react";
 import { Link2, Loader2, Upload, X } from "lucide-react";
-import { assetUrl, uploadFile } from "../../api/client";
+import { assetUrl, uploadVideo } from "../../api/client";
 import { OutlineButton, fieldClass, labelClass } from "./AdminUI";
 
 const ACCEPT = ".mp4,.webm,.mov,video/mp4,video/webm,video/quicktime";
-const MAX_BYTES = 12 * 1024 * 1024;
+const MAX_BYTES = 50 * 1024 * 1024;
 
 function isVideoFile(file) {
   const name = String(file?.name || "");
@@ -27,8 +27,8 @@ function storedUrl(res) {
 }
 
 /**
- * One or more product videos. Uploads through the same helper as images:
- * POST /api/upload, multipart field "file", response url (fallback absoluteUrl).
+ * One or more product videos. POST /api/upload/video, multipart field "file",
+ * response url (fallback absoluteUrl).
  */
 export default function MultiVideoFieldInput({
   label = "Videos",
@@ -61,10 +61,10 @@ export default function MultiVideoFieldInput({
           continue;
         }
         if (file.size > MAX_BYTES) {
-          problems.push(`${file.name}: larger than the 12 MB upload limit`);
+          problems.push(`${file.name}: larger than the 50 MB upload limit`);
           continue;
         }
-        const res = await uploadFile(file, {
+        const res = await uploadVideo(file, {
           used: `${used}:${fieldKey || label}`,
           name: file.name,
           portal: "admin",
@@ -98,7 +98,7 @@ export default function MultiVideoFieldInput({
         ) : null}
       </label>
       <p className="text-xs text-noir/55 -mt-1 leading-relaxed">
-        Optional. MP4, WebM, or MOV · under <strong className="text-noir/80">12 MB</strong> each.
+        Optional. MP4, WebM, or MOV · under <strong className="text-noir/80">50 MB</strong> each.
         Saved on the product as <span className="font-mono text-[11px]">videos</span>.
       </p>
 
